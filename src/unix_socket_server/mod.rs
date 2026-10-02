@@ -9,7 +9,7 @@ mod peer_attestation;
 
 use std::{
     fmt::{self, Debug},
-    hash,
+    future, hash,
     os::fd::{AsFd as _, BorrowedFd},
     rc::Rc,
 };
@@ -84,13 +84,13 @@ impl Bootstrap {
 }
 
 impl bootstrap::Server<file_ref::Owned> for Bootstrap {
-    async fn get_restorer(
+    fn get_restorer(
         self: Rc<Self>,
         _params: bootstrap::GetRestorerParams<file_ref::Owned>,
         mut results: bootstrap::GetRestorerResults<file_ref::Owned>,
-    ) -> capnp::Result<()> {
+    ) -> impl Future<Output = capnp::Result<()>> {
         results.get().set_restorer(self.restorer.clone());
-        Ok(())
+        future::ready(Ok(()))
     }
 }
 

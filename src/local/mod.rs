@@ -9,7 +9,7 @@ mod serialize;
 
 use std::{
     fmt::{self, Debug},
-    mem,
+    future, mem,
     rc::Rc,
 };
 
@@ -66,13 +66,13 @@ impl Bootstrap {
 }
 
 impl bootstrap::Server<remote_ref::Owned> for Bootstrap {
-    async fn get_restorer(
+    fn get_restorer(
         self: Rc<Self>,
         _params: bootstrap::GetRestorerParams<remote_ref::Owned>,
         mut results: bootstrap::GetRestorerResults<remote_ref::Owned>,
-    ) -> capnp::Result<()> {
+    ) -> impl Future<Output = capnp::Result<()>> {
         results.get().set_restorer(self.restorer().clone());
-        Ok(())
+        future::ready(Ok(()))
     }
 }
 
