@@ -1,0 +1,13 @@
+version = 1
+
+[[annotations]]
+# Ensure that the output of `cargo package` has annotations for its
+# generated files.
+path = [".cargo_vcs_info.json", "Cargo.lock", "Cargo.toml"]
+SPDX-FileCopyrightText = "2026 Emily <hello@emily.moe>"
+SPDX-License-Identifier = "BlueOak-1.0.0"
+
+[[annotations]]
+path = ["autopen/nix/**"]
+SPDX-FileCopyrightText = "2026 Emily <hello@emily.moe>"
+SPDX-License-Identifier = "BlueOak-1.0.0 OR MIT"

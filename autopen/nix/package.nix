@@ -1,33 +1,23 @@
 {
   lib,
   callPackage,
-  stdenv,
   rustPlatform,
   capnproto,
   autopen,
   testers,
   pkgsLinux,
+
+  src,
+  cargoLock,
 }:
 
 rustPlatform.buildRustPackage {
   pname = "autopen";
   version = "0.2.0";
 
-  src =
-    let
-      cargoToml = lib.importTOML ../../Cargo.toml;
-    in
-    lib.fileset.toSource {
-      root = ../../.;
-      fileset = lib.fileset.unions (map (subPath: ../../. + subPath) cargoToml.package.include);
-    };
+  inherit src cargoLock;
 
-  cargoLock = {
-    lockFile = ../../Cargo.lock;
-    outputHashes = {
-      "capnp-0.26.2" = "sha256-K7Loo9KhZ0wUY/NMrgu1WkftA4MBF2m43ZzCwVr0YAk=";
-    };
-  };
+  buildAndTestSubdir = "autopen";
 
   nativeBuildInputs = [
     capnproto
@@ -69,7 +59,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Cryptographic signing tool with an object‐capability interface";
-    homepage = "https://github.com/emilazy/autopen";
+    homepage = "https://github.com/emilazy/boot-security-tools/tree/autopen";
     license = lib.licenses.blueOak100;
     sourceProvenance = [ lib.sourceTypes.fromSource ];
     maintainers = [ lib.maintainers.emily ];

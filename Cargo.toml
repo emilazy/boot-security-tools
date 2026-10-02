@@ -2,50 +2,33 @@
 #
 # SPDX-License-Identifier: BlueOak-1.0.0
 
-[package]
-name = "autopen"
-version = "0.2.0"
-description = "A cryptographic signing service with an object‐capability interface"
-categories = [
-    "command-line-utilities",
-    "cryptography",
-    "network-programming",
-    "security",
-]
-keywords = [
-    "cli",
-    "cryptography",
-    "networking",
-    "remote-signing",
-    "security",
-    "signature",
-    "signing",
-]
-repository = "https://github.com/emilazy/autopen"
+[workspace]
+members = ["autopen"]
+resolver = "3"
+
+[workspace.package]
+repository = "https://github.com/emilazy/boot-security-tools"
 license = "BlueOak-1.0.0"
 include = [
-    "/.cargo",
-    "/Cargo.lock",
-    "/Cargo.lock.license",
     "/Cargo.toml",
-    "/LICENSES",
+    "/LICENSES/BlueOak-1.0.0.txt",
     "/README.md",
+    "/REUSE.toml",
     "/build.rs",
-    "/clippy.toml",
-    "/deny.toml",
     "/schema",
     "/src",
 ]
 rust-version = "1.95"
 edition = "2024"
 
-[dependencies]
+[workspace.dependencies]
 camino = "1.2.2"
 capnp = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk" }
 capnp-futures = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk", default-features = false, features = [
     "tokio-unix-fd-stream",
 ] }
 capnp-rpc = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk", default-features = false }
+capnpc = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk" }
 clap = { version = "4.6.1", features = [
     "derive",
     "env",
@@ -55,6 +38,9 @@ clap = { version = "4.6.1", features = [
 color-eyre = { version = "0.6.5", features = ["issue-url"] }
 graviola = "0.4.0"
 iddqd = { version = "0.4.5", default-features = false }
+libc = "0.2.186"
+listen-fds = "0.1.0"
+pidfd-util = { version = "0.1.0", default-features = false }
 rcgen = { version = "0.14.8", default-features = false }
 rustix = { version = "1.1.4", features = ["fs"] }
 time = { version = "0.3.49", features = ["parsing"] }
@@ -63,15 +49,7 @@ tracing = "0.1.44"
 tracing-error = "0.2.1"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
-[target.'cfg(target_os = "linux")'.dependencies]
-libc = "0.2.186"
-listen-fds = "0.1.0"
-pidfd-util = { version = "0.1.0", default-features = false }
-
-[build-dependencies]
-capnpc = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk" }
-
-[lints.rust]
+[workspace.lints.rust]
 # Lint groups.
 let_underscore = { level = "warn", priority = -1 }
 rust_2018_idioms = { level = "warn", priority = -1 }
@@ -104,21 +82,18 @@ unused_lifetimes = "warn"
 unused_qualifications = "warn"
 variant_size_differences = "warn"
 
-[lints.rustdoc]
+[workspace.lints.rustdoc]
 missing_crate_level_docs = "warn"
 private_doc_tests = "warn"
 unescaped_backticks = "warn"
 
-[lints.clippy]
+[workspace.lints.clippy]
 # Lint groups.
 cargo = { level = "warn", priority = -1 }
 # Clippy recommends against enabling the nursery group as a whole, but
 # it’s convenient and they seem to be net beneficial for now…
 nursery = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
-
-# `capnp-rpc` uses non‐`Send` futures pervasively.
-future_not_send = "allow"
 
 # Redundant to `cargo deny bans`.
 multiple_crate_versions = "allow"
@@ -208,3 +183,6 @@ codegen-units = 1
 lto = "fat"
 overflow-checks = true
 strip = "debuginfo"
+
+[profile.dev.package."*"]
+opt-level = 3

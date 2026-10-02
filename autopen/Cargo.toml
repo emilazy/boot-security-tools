@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Emily <hello@emily.moe>
+#
+# SPDX-License-Identifier: BlueOak-1.0.0
+
+[package]
+name = "autopen"
+version = "0.2.0"
+description = "A cryptographic signing service with an object‐capability interface"
+categories = [
+    "command-line-utilities",
+    "cryptography",
+    "network-programming",
+    "security",
+]
+keywords = [
+    "cli",
+    "cryptography",
+    "networking",
+    "remote-signing",
+    "security",
+    "signature",
+    "signing",
+]
+repository.workspace = true
+license.workspace = true
+include.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+
+[dependencies]
+camino.workspace = true
+capnp.workspace = true
+capnp-futures.workspace = true
+capnp-rpc.workspace = true
+clap.workspace = true
+color-eyre.workspace = true
+graviola.workspace = true
+iddqd.workspace = true
+rcgen.workspace = true
+rustix.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-error.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+listen-fds.workspace = true
+pidfd-util.workspace = true
+
+[build-dependencies]
+capnpc.workspace = true
+
+[lints]
+workspace = true

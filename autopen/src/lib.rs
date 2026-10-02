@@ -4,6 +4,11 @@
 
 //! A cryptographic signing service with an object‐capability interface.
 
+#![expect(
+    clippy::future_not_send,
+    reason = "`capnp-rpc` uses non‐`Send` futures pervasively"
+)]
+
 mod autopen_capnp;
 mod cli;
 mod local;

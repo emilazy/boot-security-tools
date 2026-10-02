@@ -3,27 +3,43 @@
 # SPDX-License-Identifier: BlueOak-1.0.0
 
 {
+  lib,
+  stdenv,
   buildPackages,
-  autopen,
+  cargo,
   clippy,
   cargo-audit,
   rustsec-advisory-db,
   cargo-deny,
+
+  src,
+  cargoLock,
 }:
 
+packages:
+
 let
-  mkCargoCheck =
-    cargoCheckCommand: f:
-    autopen.overrideAttrs (
-      prevAttrs:
+  mkCargoCheck = lib.extendMkDerivation {
+    constructDrv = stdenv.mkDerivation;
+
+    extendDrvArgs =
+      finalAttrs:
       {
-        pname = "${prevAttrs.pname}-cargo-${cargoCheckCommand}";
+        nativeBuildInputs ? [ ],
+        cargoCheckFlags ? [ ],
+        ...
+      }:
+      {
+        name = "cargo-${finalAttrs.cargoCheckCommand}";
 
-        inherit cargoCheckCommand;
-        cargoCheckFlags = [ ];
+        nativeBuildInputs = [
+          cargo
+        ]
+        ++ nativeBuildInputs;
 
-        doCheck = false;
-        dontCargoInstall = true;
+        inherit cargoCheckFlags;
+
+        dontConfigure = true;
 
         buildPhase = ''
           runHook preBuild
@@ -42,25 +58,55 @@ let
 
           runHook postInstall
         '';
-      }
-      // f prevAttrs
-    );
+
+        __structuredAttrs = true;
+
+        strictDeps = true;
+
+        # TODO meta
+      };
+  };
 
   mkCargoBuildCheck =
-    cargoCheckCommand: f:
-    mkCargoCheck cargoCheckCommand (
+    package: cargoCheckCommand: f:
+    package.overrideAttrs (
       prevAttrs:
       {
+        name = "${prevAttrs.pname}-cargo-${cargoCheckCommand}";
+
+        inherit cargoCheckCommand;
+        cargoCheckFlags = [ ];
+
+        doCheck = false;
+        dontCargoInstall = true;
+
         cargoBuildType = "debug";
         cargoCheckType = "debug";
 
-        preBuild = ''
+        buildPhase = ''
+          runHook preBuild
+
           cargoCheckFlags=(
             -j "$NIX_BUILD_CORES"
             --target "$rustHostPlatformSpec"
             --frozen
             "''${cargoCheckFlags[@]}"
           )
+          pushd -- "$buildAndTestSubdir"
+          echoCmd "cargo $cargoCheckCommand flags" "''${cargoCheckFlags[@]}"
+          ${buildPackages.rust.envVars.setEnv} \
+            cargo "$cargoCheckCommand" "''${cargoCheckFlags[@]}"
+          popd
+
+          runHook postBuild
+        '';
+
+        installPhase = ''
+          runHook preInstall
+
+          mkdir -- "$out"
+
+          runHook postInstall
         '';
 
         inherit (buildPackages.rust.envVars)
@@ -73,7 +119,45 @@ let
 in
 
 {
-  cargo-clippy = mkCargoBuildCheck "clippy" (prevAttrs: {
+  cargo-audit = mkCargoCheck {
+    inherit src;
+
+    nativeBuildInputs = [ cargo-audit ];
+
+    cargoCheckCommand = "audit";
+
+    cargoCheckFlags = [
+      "--db"
+      "${rustsec-advisory-db}"
+    ];
+  };
+
+  cargo-deny = mkCargoCheck {
+    inherit src;
+
+    # TODO
+    cargoDeps = buildPackages.rustPlatform.importCargoLock cargoLock;
+
+    nativeBuildInputs = [
+      buildPackages.rustPlatform.cargoSetupHook
+      cargo-deny
+    ];
+
+    cargoCheckCommand = "deny";
+
+    cargoCheckFlags = [
+      "--offline"
+      "check"
+      "bans"
+      "licenses"
+      "sources"
+      "--deny"
+      "warnings"
+    ];
+  };
+}
+// lib.concatMapAttrs (name: package: {
+  "${name}-cargo-clippy" = mkCargoBuildCheck package "clippy" (prevAttrs: {
     nativeBuildInputs = prevAttrs.nativeBuildInputs or [ ] ++ [ clippy ];
 
     cargoCheckFlags = [
@@ -85,11 +169,13 @@ in
     ];
   });
 
-  cargo-doc = mkCargoBuildCheck "doc" (prevAttrs: {
+  "${name}-cargo-doc" = mkCargoBuildCheck package "doc" (prevAttrs: {
     cargoCheckFlags = [
       "--no-deps"
       "--document-private-items"
     ];
+
+    packageName = name;
 
     dontInstall = false;
 
@@ -97,7 +183,7 @@ in
       runHook preInstall
 
       mkdir -p -- "$out/share/doc"
-      mv "target/$rustHostPlatform/doc" -- "$out/share/doc/autopen"
+      mv "target/$rustHostPlatform/doc" -- "$out/share/doc/$packageName"
 
       runHook postInstall
     '';
@@ -106,27 +192,4 @@ in
       RUSTDOCFLAGS = "--deny warnings";
     };
   });
-
-  cargo-audit = mkCargoCheck "audit" (prevAttrs: {
-    nativeBuildInputs = prevAttrs.nativeBuildInputs or [ ] ++ [ cargo-audit ];
-
-    cargoCheckFlags = [
-      "--db"
-      "${rustsec-advisory-db}"
-    ];
-  });
-
-  cargo-deny = mkCargoCheck "deny" (prevAttrs: {
-    nativeBuildInputs = prevAttrs.nativeBuildInputs or [ ] ++ [ cargo-deny ];
-
-    cargoCheckFlags = [
-      "--offline"
-      "check"
-      "bans"
-      "licenses"
-      "sources"
-      "--deny"
-      "warnings"
-    ];
-  });
-}
+}) packages

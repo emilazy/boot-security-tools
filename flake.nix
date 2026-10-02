@@ -29,9 +29,14 @@
     let
       inherit (nixpkgs.lib)
         attrValues
+        concatMapAttrs
         extends
+        fileset
         genAttrs
+        importTOML
         makeScope
+        mapAttrs'
+        mapCartesianProduct
         ;
 
       systems = [
@@ -55,11 +60,43 @@
 
           treefmt = treefmtEval.${system}.config.build.check self;
         }
-        // pkgs.callPackages ./nix/cargo-checks.nix {
-          inherit (self.packages.${system}) autopen;
-          inherit rustsec-advisory-db;
-        }
+        // pkgs.callPackage ./nix/cargo-checks.nix {
+          inherit
+            rustsec-advisory-db
+            src
+            cargoLock
+            ;
+        } self.packages.${system}
       );
+
+      workspaceCargoToml = importTOML ./Cargo.toml;
+
+      src = fileset.toSource {
+        root = ./.;
+        fileset = fileset.unions (
+          [
+            ./.cargo
+            ./LICENSES/BlueOak-1.0.0.txt
+            ./Cargo.toml
+            ./Cargo.lock
+            ./Cargo.lock.license
+            ./clippy.toml
+          ]
+          ++
+            mapCartesianProduct ({ members, include }: fileset.maybeMissing (./. + "/${members}/${include}"))
+              {
+                inherit (workspaceCargoToml.workspace) members;
+                inherit (workspaceCargoToml.workspace.package) include;
+              }
+        );
+      };
+
+      cargoLock = {
+        lockFile = ./Cargo.lock;
+        outputHashes = {
+          "capnp-0.26.2" = "sha256-K7Loo9KhZ0wUY/NMrgu1WkftA4MBF2m43ZzCwVr0YAk=";
+        };
+      };
     in
     {
       packages = eachSystem (
@@ -67,28 +104,40 @@
         let
           scope = makeScope pkgs.newScope (
             extends self.overlays.default (_self: {
-              pkgsLinux = makeScope pkgs.pkgsLinux.newScope (_self: {
-                inherit (self.packages.${pkgs.pkgsLinux.stdenv.hostPlatform.system}) autopen;
-              });
+              pkgsLinux = makeScope pkgs.pkgsLinux.newScope (
+                _self: self.packages.${pkgs.pkgsLinux.stdenv.hostPlatform.system}
+              );
             })
           );
         in
         {
-          inherit (scope) autopen;
-          default = scope.autopen;
+          inherit (scope)
+            autopen
+            ;
         }
       );
 
-      overlays.default = final: _prev: {
-        autopen = final.callPackage ./nix/autopen/package.nix { };
-      };
+      overlays.default =
+        final: _prev:
+        let
+          scope = makeScope final.newScope (_self: {
+            inherit src cargoLock;
+          });
+        in
+        {
+          autopen = scope.callPackage ./autopen/nix/package.nix { };
+        };
 
       checks = eachSystem (
         system: _pkgs:
-        {
-          inherit (self.packages.${system}) default;
-        }
-        // self.packages.${system}.default.tests
+        self.packages.${system}
+        // concatMapAttrs (
+          packageName: package:
+          mapAttrs' (testName: test: {
+            name = "${packageName}-${testName}";
+            value = test;
+          }) (package.tests or { })
+        ) self.packages.${system}
         // devChecks.${system}
       );
 

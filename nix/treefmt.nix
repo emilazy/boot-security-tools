@@ -105,7 +105,10 @@ in
 
           {
             include = [ "**/Cargo.toml" ];
-            keys = [ "package" ];
+            keys = [
+              "package"
+              "workspace.package"
+            ];
             formatting = {
               reorder_keys = false;
             };
@@ -120,6 +123,9 @@ in
               "target.*.dependencies"
               "target.*.dev-dependencies"
               "target.*.build-dependencies"
+              "workspace.dependencies"
+              "workspace.dev-dependencies"
+              "workspace.build-dependencies"
             ];
             formatting = {
               reorder_inline_tables = false;
