@@ -37,6 +37,7 @@
         makeScope
         mapAttrs'
         mapCartesianProduct
+        recurseIntoAttrs
         ;
 
       systems = [
@@ -103,9 +104,15 @@
         _system: pkgs:
         let
           scope = makeScope pkgs.newScope (
-            extends self.overlays.default (_self: {
+            extends self.overlays.default (scopeSelf: {
+              mkSignedPackages = scopeSelf.callPackage ./autopen/nix/signed-packages { };
+
+              testSignedPackages = recurseIntoAttrs (
+                scopeSelf.callPackage ./autopen/nix/signed-packages/test-signed-packages.nix { }
+              );
+
               pkgsLinux = makeScope pkgs.pkgsLinux.newScope (
-                _self: self.packages.${pkgs.pkgsLinux.stdenv.hostPlatform.system}
+                _scopeSelf: self.packages.${pkgs.pkgsLinux.stdenv.hostPlatform.system}
               );
             })
           );

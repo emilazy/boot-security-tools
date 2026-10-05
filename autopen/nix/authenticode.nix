@@ -14,15 +14,15 @@ let
     unsafeGetAttrPos
     ;
 
-  inherit (autopen.lib)
+  inherit (autopen)
     sign
     ;
 
-  inherit (autopen.lib.internal)
+  inherit (autopen.internal)
     mkCliDerivationBuilder
     ;
 
-  inherit (autopen.lib.authenticode)
+  inherit (autopen.authenticode)
     attachSignature
     mkSignedAttrsForPe
     ;

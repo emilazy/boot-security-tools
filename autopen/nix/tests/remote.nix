@@ -10,7 +10,7 @@ let
 
   softwareSigningKey = autopen.testSigningKey;
 
-  remoteSigningKey = autopen.lib.signingKey.remote {
+  remoteSigningKey = autopen.signingKey.remote {
     name = "autopen-test-remote-rsa3072-pkcs1-sha256";
     inherit (softwareSigningKey) verificationKey;
     inherit socketPath;

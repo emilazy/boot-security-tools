@@ -87,11 +87,8 @@ self‐signed X.509 code signing certificates.
 
 ### Nix library
 
-There is a Nix library for integrating autopen signing, accessible as
-`autopen.lib` and implemented in `nix/lib.nix`.
-
-There is currently no documentation, but the following tests may be helpful for
-understanding the API:
+There is a partially‐documented Nix library for integrating autopen into builds.
+The following tests may be helpful for understanding the API:
 
 * `autopen.mkTest` (`nix/tests/default.nix`) takes a caller‐specified signing
   key and produces an X.509 code signing certificate for it. On Linux, the

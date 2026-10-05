@@ -9,7 +9,7 @@ let
     unsafeGetAttrPos
     ;
 
-  inherit (autopen.lib.internal)
+  inherit (autopen.internal)
     hideDerivation
     mkAutopenDerivation
     ;
@@ -61,7 +61,7 @@ in
 
     Outside of testing, you should use remote keys that do not
     contain private key material, likely through
-    `autopen.lib.signingKey.remote`.
+    `autopen.signingKey.remote`.
     :::
 
     # Inputs

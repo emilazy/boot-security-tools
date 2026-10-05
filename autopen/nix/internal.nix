@@ -26,7 +26,7 @@ let
     toCommandLine
     ;
 
-  inherit (autopen.lib.internal)
+  inherit (autopen.internal)
     mkCliDerivationBuilder
     ;
 

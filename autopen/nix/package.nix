@@ -32,11 +32,19 @@ rustPlatform.buildRustPackage {
   __structuredAttrs = true;
 
   passthru = {
-    lib = callPackage ./lib { };
+    internal = callPackage ./internal.nix { };
+
+    signingKey = callPackage ./signing-key.nix { };
+
+    sign = callPackage ./sign.nix { };
+
+    x509 = callPackage ./x509.nix { };
+
+    authenticode = callPackage ./authenticode.nix { };
 
     mkTest = callPackage ./tests { };
 
-    testSigningKey = autopen.lib.signingKey.import {
+    testSigningKey = autopen.signingKey.import {
       name = "autopen-test-rsa3072-pkcs1-sha256";
       path = ./tests/test-rsa3072-pkcs1-sha256-signing-key.bin;
     };
@@ -62,7 +70,7 @@ rustPlatform.buildRustPackage {
     homepage = "https://github.com/emilazy/boot-security-tools/tree/autopen";
     license = lib.licenses.blueOak100;
     sourceProvenance = [ lib.sourceTypes.fromSource ];
-    maintainers = [ lib.maintainers.emily ];
+    teams = [ lib.teams.boot-security ];
     mainProgram = "autopen";
     platforms = lib.platforms.unix;
   };

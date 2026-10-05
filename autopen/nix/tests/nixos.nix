@@ -14,8 +14,6 @@ let
     attrValues
     escapeRegex
     fakeHash
-    filter
-    hasSuffix
     head
     match
     toJSON
@@ -69,7 +67,15 @@ let
     let
       drvHash = drv: head (match "${escapeRegex storeDir}/([^-]+)-.*" drv.drvPath);
     in
-    map drvHash (filter (drv: hasSuffix ".sig" drv.name) (attrValues remoteKeyTest.test.entries));
+    map drvHash (
+      [
+        test.entries.signature
+        test.entries.uefiCertificate.signature
+        test.entries.fwupd-efi-signed.signedPe.signature
+        test.entries.systemd-boot-signed.signedPe.signature
+      ]
+      ++ map (signedPe: signedPe.signature) (attrValues test.entries.shim-signed.signedPes)
+    );
 in
 
 {

@@ -9,15 +9,15 @@ let
     unsafeGetAttrPos
     ;
 
-  inherit (autopen.lib)
+  inherit (autopen)
     sign
     ;
 
-  inherit (autopen.lib.internal)
+  inherit (autopen.internal)
     mkAutopenDerivation
     ;
 
-  inherit (autopen.lib.x509)
+  inherit (autopen.x509)
     attachSignature
     mkTbsCertificateForSelfSigning
     ;

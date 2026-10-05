@@ -8,7 +8,7 @@ let
     unsafeGetAttrPos
     ;
 
-  inherit (autopen.lib.internal)
+  inherit (autopen.internal)
     hideDerivation
     mkAutopenDerivation
     ;
