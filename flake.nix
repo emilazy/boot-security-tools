@@ -120,6 +120,7 @@
         {
           inherit (scope)
             autopen
+            kmodigest
             ;
         }
       );
@@ -133,6 +134,7 @@
         in
         {
           autopen = scope.callPackage ./autopen/nix/package.nix { };
+          kmodigest = scope.callPackage ./kmodigest/nix/package.nix { };
         };
 
       checks = eachSystem (

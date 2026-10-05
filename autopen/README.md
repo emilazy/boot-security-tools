@@ -23,7 +23,7 @@ maintaining essential reproducibility properties.
 
 ## Building
 
-Building autopen requires Rust 1.95 or later, and the
+Building autopen requires Rust 1.96 or later, and the
 [Cap’n Proto](https://capnproto.org/) `capnp(1)` tool. This repository includes
 a Nix flake with an `autopen` package.
 

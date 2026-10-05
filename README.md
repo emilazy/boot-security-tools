@@ -14,7 +14,12 @@ written for NixOS.
 * **[autopen]:** A cryptographic signing service with an object‐capability
   interface.
 
+* **[kmodigest]:** A tool to produce deterministic Linux kernel module
+  signatures and certificates.
+
 [autopen]: <autopen>
+
+[kmodigest]: <kmodigest>
 
 ## Funding
 

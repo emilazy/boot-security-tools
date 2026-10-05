@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Emily <hello@emily.moe>
+#
+# SPDX-License-Identifier: BlueOak-1.0.0
+
+[package]
+name = "kmodigest"
+version = "0.1.0"
+description = "A tool to produce deterministic Linux kernel module signatures and certificates"
+categories = ["command-line-utilities", "cryptography", "security"]
+keywords = ["cli", "cryptography", "linux", "security", "signature", "signing"]
+repository.workspace = true
+license.workspace = true
+include.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+
+[dependencies]
+camino.workspace = true
+cms.workspace = true
+ecdsa.workspace = true
+eyre.workspace = true
+p256.workspace = true
+sha2.workspace = true
+x509-cert.workspace = true
+
+[lints]
+workspace = true

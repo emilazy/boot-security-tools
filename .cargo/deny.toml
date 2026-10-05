@@ -8,11 +8,13 @@ all-features = true
 [bans]
 multiple-versions-include-dev = true
 skip = [
+    { crate = "getrandom@0.3.4", reason = "graviola is still on getrandom 0.3" },
+    { crate = "r-efi@5.3.0", reason = "pulled in by getrandom 0.3 via graviola" },
     { crate = "syn@2.0.119", reason = "syn 3.0 is new and hasn’t yet diffused" },
 ]
 
 [licenses]
-allow = ["BlueOak-1.0.0", "ISC", "MIT", "Unicode-3.0"]
+allow = ["Apache-2.0", "BSD-3-Clause", "BlueOak-1.0.0", "MIT", "Unicode-3.0"]
 
 [sources]
 allow-git = [

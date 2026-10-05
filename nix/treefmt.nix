@@ -49,10 +49,16 @@ in
         options = mkAfter [
           "--config"
           "${(pkgs.formats.toml { }).generate ".rumdl.toml" {
+            disable = [ "MD014" ];
+
             MD013 = {
               headings = false;
               reflow = true;
               reflow-mode = "normalize";
+            };
+
+            MD033 = {
+              allowed-elements = [ "no-markdown-equivalent" ];
             };
           }}"
         ];
