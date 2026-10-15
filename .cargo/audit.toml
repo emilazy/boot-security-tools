@@ -14,6 +14,10 @@ ignore = [
     # * <https://github.com/celabshq/libcrux/issues/1682>
     # * <https://github.com/celabshq/libcrux/issues/1683>
     "RUSTSEC-2026-0173",
+    # `object_store` still uses `chrono`.
+    #
+    # See: <https://github.com/apache/arrow-rs-object-store/issues/909>
+    "RUSTSEC-2026-0543",
 ]
 informational_warnings = ["notice", "unmaintained", "unsound"]
 

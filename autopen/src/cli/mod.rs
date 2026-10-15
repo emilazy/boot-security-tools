@@ -58,6 +58,11 @@ pub fn main() -> eyre::Result<()> {
         .init();
 
     debug!(?cli, "Executing command");
+
+    rustls_graviola::default_provider()
+        .install_default()
+        .expect("Failed to install the Graviola rustls cryptography provider");
+
     tokio::runtime::LocalRuntime::new()
         .wrap_err("Failed to create Tokio runtime")?
         .block_on(cli.command.run(Bootstrap::new(sockets)))

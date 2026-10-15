@@ -23,6 +23,7 @@ edition = "2024"
 
 [workspace.dependencies]
 base16ct = "1.0.0"
+base64 = "0.23.1"
 camino = "1.2.6"
 capnp = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk" }
 capnp-futures = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk", default-features = false, features = [
@@ -42,6 +43,7 @@ ecdsa = "0.17.1"
 eyre = { version = "0.6.14", default-features = false, features = [
     "auto-install",
 ] }
+futures-util = "0.3.34"
 getrandom = { version = "0.4.4", features = ["std"] }
 graviola = "0.4.6"
 iddqd = { version = "0.5.4", default-features = false }
@@ -50,13 +52,35 @@ libcrux-ml-dsa = { version = "0.0.13", default-features = false, features = [
     "mldsa44",
 ] }
 listen-fds = "0.1.0"
+object_store = { version = "0.14.3", features = [
+    "aws-base",
+    "http-base",
+    "reqwest",
+] }
 p384 = { version = "0.14.0", features = ["group-digest", "pkcs8"] }
 pidfd-util = { version = "0.1.0", default-features = false }
+rand_core = "0.10.1"
 rcgen = { git = "https://github.com/rustls/rcgen.git", version = "0.15.0", default-features = false }
+reqwest = { version = "0.13.5", default-features = false, features = [
+    "gzip",
+    "rustls-no-provider",
+] }
 rustix = { version = "1.1.6", features = ["fs"] }
+rustls-graviola = "0.4.6"
 sha2 = { version = "0.11.3", features = ["oid"] }
+signed_note = { git = "https://github.com/cloudflare/azul.git", version = "0.4.0" }
 time = { version = "0.3.55", features = ["parsing"] }
-tokio = { version = "1.54.2", features = ["fs", "macros", "rt", "signal"] }
+tlog_checkpoint = { git = "https://github.com/cloudflare/azul.git", version = "0.4.0" }
+tlog_core = { git = "https://github.com/cloudflare/azul.git", version = "0.4.0" }
+tlog_cosignature = { git = "https://github.com/cloudflare/azul.git", version = "0.4.0" }
+tlog_tiles = { git = "https://github.com/cloudflare/azul.git", version = "0.4.0" }
+tokio = { version = "1.54.2", features = [
+    "fs",
+    "macros",
+    "rt",
+    "signal",
+    "sync",
+] }
 tracing = "0.1.45"
 tracing-error = "0.2.1"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }

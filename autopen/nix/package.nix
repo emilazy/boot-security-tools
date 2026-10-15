@@ -71,6 +71,17 @@ rustPlatform.buildRustPackage {
       nixosCanokey = autopen.tests.nixosSoftwareKey.extend {
         modules = [ ./tests/nixos-canokey.nix ];
       };
+
+      nixosTlog = autopen.tests.nixosSoftwareKey.extend {
+        modules = [
+          ./tests/nixos-tlog.nix
+          {
+            tests.autopen.logSource = autopen.tests.nixosSoftwareKey.extend {
+              modules = [ ./tests/nixos-tlog.nix ];
+            };
+          }
+        ];
+      };
     };
   };
 

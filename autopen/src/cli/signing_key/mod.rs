@@ -7,6 +7,7 @@
 mod get_verification_key;
 mod remote;
 mod software;
+mod tlog;
 mod yubikey;
 
 use color_eyre::eyre;
@@ -30,6 +31,8 @@ pub(crate) enum Command {
     Remote(remote::Command),
     #[command(subcommand)]
     Yubikey(yubikey::Command),
+    #[command(subcommand)]
+    Tlog(tlog::Command),
     GetVerificationKey(get_verification_key::Command),
 }
 
@@ -39,6 +42,7 @@ impl Subcommand for Command {
             Self::Software(cmd) => cmd.run(local).await,
             Self::Remote(cmd) => cmd.run(local).await,
             Self::Yubikey(cmd) => cmd.run(local).await,
+            Self::Tlog(cmd) => cmd.run(local).await,
             Self::GetVerificationKey(cmd) => cmd.run(local).await,
         }
     }

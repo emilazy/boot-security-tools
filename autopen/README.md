@@ -13,7 +13,7 @@ Unix sockets, modelling durable references to signing capabilities using the
 identities of accessible files; it is not yet ready for production and you
 shouldn’t use it for anything.
 
-Forthcoming are support for signing over the network and transparency logs.
+Support for signing over the network is forthcoming.
 
 There is a
 [detailed explanation of the design from a Nix perspective](docs/nix-perspective.md),
@@ -100,10 +100,11 @@ The following tests may be helpful for understanding the API:
   instantiates `autopen.test` with the corresponding remote signing key. After
   starting the server, you can then build the test with
   `--extra-sandbox-paths /tmp/autopen`.
-* `autopen.tests.nixosSoftwareKey` and `autopen.tests.nixosCanokey`
-  (`nix/tests/nixos.nix`) are end‐to‐end NixOS VM tests that run autopen as a
-  sandboxed systemd service and automate the remote test build, with a test
-  software key and an emulated YubiKey‐compatible PIV key respectively.
+* `autopen.tests.nixosSoftwareKey`, `autopen.tests.nixosCanokey`, and
+  `autopen.tests.nixosTlog` (`nix/tests/nixos.nix`) are end‐to‐end NixOS VM
+  tests that run autopen as a sandboxed systemd service and automate the remote
+  test build, with a test software key, an emulated YubiKey‐compatible PIV key,
+  and a key backed by a local transparency log respectively.
 
 ## Funding
 

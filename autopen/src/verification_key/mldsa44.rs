@@ -38,7 +38,7 @@ impl VerificationKey {
     ///
     /// [Section 6.1 of FIPS 204]:
     /// <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=32&nameddest=subsection.6.1&:~:text=6.1,(Internal),-The>
-    fn from_bytes(bytes: &[u8; PUBLIC_KEY_LEN]) -> Self {
+    pub(crate) fn from_bytes(bytes: &[u8; PUBLIC_KEY_LEN]) -> Self {
         Self::from_libcrux(ml_dsa_44::MLDSA44VerificationKey::new(*bytes))
     }
 
@@ -47,7 +47,7 @@ impl VerificationKey {
     ///
     /// [Section 6.1 of FIPS 204]:
     /// <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=32&nameddest=subsection.6.1&:~:text=6.1,(Internal),-The>
-    fn as_bytes(&self) -> &[u8; PUBLIC_KEY_LEN] {
+    pub(crate) fn as_bytes(&self) -> &[u8; PUBLIC_KEY_LEN] {
         (*self.0).as_ref()
     }
 }

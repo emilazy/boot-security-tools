@@ -6,6 +6,7 @@
 
 pub(crate) mod remote;
 pub(crate) mod software;
+pub(crate) mod tlog;
 pub(crate) mod yubikey;
 
 use std::rc::Rc;
@@ -26,6 +27,8 @@ pub(crate) enum SigningKey {
     Remote(Rc<remote::SigningKey>),
     /// A YubiKey signing key.
     Yubikey(Rc<yubikey::SigningKey>),
+    /// A transparency log signing key.
+    Tlog(Rc<tlog::SigningKey>),
 }
 
 impl SigningKey {
@@ -36,6 +39,7 @@ impl SigningKey {
             Self::Software(key) => key.signer(),
             Self::Remote(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
             Self::Yubikey(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
+            Self::Tlog(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
         }
     }
 
@@ -45,6 +49,7 @@ impl SigningKey {
             Self::Software(key) => key.verification_key(),
             Self::Remote(key) => key.verification_key(),
             Self::Yubikey(key) => key.verification_key(),
+            Self::Tlog(key) => key.verification_key(),
         }
     }
 }
@@ -66,6 +71,9 @@ impl Serialize for SigningKey {
             signing_key::Yubikey(reader) => {
                 Ok(yubikey::SigningKey::read_capnp(restorer, reader?)?.into())
             }
+            signing_key::Tlog(reader) => {
+                Ok(tlog::SigningKey::read_capnp(restorer, reader?)?.into())
+            }
         }
     }
 
@@ -74,6 +82,7 @@ impl Serialize for SigningKey {
             Self::Software(key) => key.build_capnp(builder.init_software()),
             Self::Remote(key) => key.build_capnp(builder.init_remote()),
             Self::Yubikey(key) => key.build_capnp(builder.init_yubikey()),
+            Self::Tlog(key) => key.build_capnp(builder.init_tlog()),
         }
     }
 }
@@ -108,5 +117,11 @@ impl From<remote::SigningKey> for SigningKey {
 impl From<yubikey::SigningKey> for SigningKey {
     fn from(key: yubikey::SigningKey) -> Self {
         Self::Yubikey(Rc::new(key))
+    }
+}
+
+impl From<tlog::SigningKey> for SigningKey {
+    fn from(key: tlog::SigningKey) -> Self {
+        Self::Tlog(Rc::new(key))
     }
 }

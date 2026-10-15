@@ -48,6 +48,7 @@ struct SigningKey {
         software @0 :Software;
         remote @1 :Remote;
         yubikey @2 :Yubikey;
+        tlog @3 :Tlog;
     }
 
     struct Software {
@@ -105,6 +106,89 @@ struct SigningKey {
 
         verificationKey @3 :VerificationKey;
         # The verification key corresponding to the slot’s signing key.
+    }
+
+    struct Tlog {
+        # A transparency log signing key.
+
+        origin @0 :Text;
+        # The log’s origin.
+
+        url @1 :Text;
+        # The log’s URL prefix.
+
+        union {
+            verificationKeys :group {
+                # Verification keys for read‐only signing.
+
+                logVerificationKey @2 :VerificationKey;
+                # The log checkpoint verification key.
+
+                verificationKey @3 :VerificationKey;
+                # The underlying verification key.
+            }
+
+            signingKeys :group {
+                # Signing keys for read–write signing.
+
+                logSigningKey @4 :SigningKey;
+                # The log checkpoint signing key.
+
+                signingKey @5 :SigningKey;
+                # The underlying signing key.
+            }
+        }
+
+        struct Entry {
+            # A transparency log entry recording the results of a
+            # signing operation.
+
+            ascribedMessage @0 :AscribedMessage;
+            # The ascribed message that was signed.
+
+            signature @1 :Data;
+            # The signature for the ascribed message.
+
+            # TODO: Support metadata here.
+
+            struct AscribedMessage {
+                # A message with a verification key to look up
+                # signatures by.
+
+                verificationKey @0 :VerificationKey;
+                # The verification key corresponding to the signing key
+                # used to sign the message.
+
+                message @1 :Data;
+                # The message that was signed.
+            }
+        }
+
+        struct LookupResult {
+            # The result of looking up an `Entry.AscribedMessage` in a
+            # transparency log.
+
+            index @0 :UInt64;
+            # The leaf index of the corresponding entry.
+        }
+
+        struct Batch {
+            # A committed batch of transparency log writes.
+
+            checkpoint @0 :Data;
+            # The signed checkpoint bytes.
+
+            writes @1 :List(Write);
+            # The pending storage writes.
+
+            deletions @2 :List(Text);
+            # The pending storage deletions of obsolete partial tiles.
+
+            struct Write {
+                path @0 :Text;
+                contents @1 :Data;
+            }
+        }
     }
 }
 
