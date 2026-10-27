@@ -5,6 +5,7 @@
 absolute-paths-max-segments = 3
 avoid-breaking-exported-api = false
 check-private-items = true
+doc-valid-idents = ["YubiKey", ".."]
 
 module-item-order-groupings = [
     [

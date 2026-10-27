@@ -18,7 +18,7 @@ use tracing::{debug, error, record_all};
 use crate::{
     autopen_capnp::{signer, signing_key::software::rsa3072_pkcs1_sha256},
     local::{Serialize, restorer},
-    verification_key::rsa3072_pkcs1_sha256::VerificationKey,
+    verification_key::rsa3072_pkcs1_sha256::{MODULUS_LEN_BYTES, VerificationKey},
 };
 
 /// An RSA signing key with a 3072‐bit modulus.
@@ -69,12 +69,6 @@ impl SigningKey {
         VerificationKey::from_graviola(self.0.public_key())
     }
 }
-
-/// The expected size of the modulus in bits.
-const MODULUS_LEN_BITS: usize = 3072;
-
-/// The expected size of the modulus in bytes.
-const MODULUS_LEN_BYTES: usize = MODULUS_LEN_BITS / 8;
 
 /// The maximum size in bytes of an ASN.1 DER encoding of an
 /// `RSAPrivateKey`, as defined in [Appendix A.1.2 of RFC 8017], with

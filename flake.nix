@@ -96,6 +96,7 @@
         lockFile = ./Cargo.lock;
         outputHashes = {
           "capnp-0.26.2" = "sha256-K7Loo9KhZ0wUY/NMrgu1WkftA4MBF2m43ZzCwVr0YAk=";
+          "yubikey-0.9.0-rc.0" = "sha256-SoZDo7GB0V+qQ2CXBgKrTrrJJ2vqFsutf7a1JdnuTtQ=";
         };
       };
     in

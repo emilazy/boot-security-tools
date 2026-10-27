@@ -6,6 +6,7 @@
 
 pub(crate) mod remote;
 pub(crate) mod software;
+pub(crate) mod yubikey;
 
 use std::rc::Rc;
 
@@ -23,6 +24,8 @@ pub(crate) enum SigningKey {
     Software(software::SigningKey),
     /// A remote signing key.
     Remote(Rc<remote::SigningKey>),
+    /// A YubiKey signing key.
+    Yubikey(Rc<yubikey::SigningKey>),
 }
 
 impl SigningKey {
@@ -32,6 +35,7 @@ impl SigningKey {
         match self {
             Self::Software(key) => key.signer(),
             Self::Remote(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
+            Self::Yubikey(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
         }
     }
 
@@ -40,6 +44,7 @@ impl SigningKey {
         match self {
             Self::Software(key) => key.verification_key(),
             Self::Remote(key) => key.verification_key(),
+            Self::Yubikey(key) => key.verification_key(),
         }
     }
 }
@@ -58,6 +63,9 @@ impl Serialize for SigningKey {
             signing_key::Remote(reader) => {
                 Ok(remote::SigningKey::read_capnp(restorer, reader?)?.into())
             }
+            signing_key::Yubikey(reader) => {
+                Ok(yubikey::SigningKey::read_capnp(restorer, reader?)?.into())
+            }
         }
     }
 
@@ -65,6 +73,7 @@ impl Serialize for SigningKey {
         match self {
             Self::Software(key) => key.build_capnp(builder.init_software()),
             Self::Remote(key) => key.build_capnp(builder.init_remote()),
+            Self::Yubikey(key) => key.build_capnp(builder.init_yubikey()),
         }
     }
 }
@@ -93,5 +102,11 @@ impl From<software::SigningKey> for SigningKey {
 impl From<remote::SigningKey> for SigningKey {
     fn from(key: remote::SigningKey) -> Self {
         Self::Remote(Rc::new(key))
+    }
+}
+
+impl From<yubikey::SigningKey> for SigningKey {
+    fn from(key: yubikey::SigningKey) -> Self {
+        Self::Yubikey(Rc::new(key))
     }
 }

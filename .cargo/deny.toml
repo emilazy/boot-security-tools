@@ -16,6 +16,7 @@ skip = [
 [licenses]
 allow = [
     "Apache-2.0",
+    "BSD-2-Clause",
     "BSD-3-Clause",
     "BlueOak-1.0.0",
     "MIT",
@@ -28,4 +29,7 @@ allow-git = [
     # We need file description passing; see
     # <https://github.com/capnproto/capnproto-rust/pull/666>.
     "https://github.com/emilazy/capnproto-rust.git",
+    # The released version doesn’t have support for 3072‐bit RSA, and
+    # the latest release candidate has vulnerable dependencies.
+    "https://github.com/iqlusioninc/yubikey.rs.git",
 ]

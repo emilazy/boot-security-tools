@@ -43,7 +43,8 @@ impl VerificationKey {
     /// # Errors
     ///
     /// Returns an error if decoding fails.
-    fn from_pkcs1_der(bytes: &[u8; PKCS1_DER_LEN]) -> Result<Self, graviola::Error> {
+    pub(crate) fn from_pkcs1_der(bytes: &[u8]) -> Result<Self, graviola::Error> {
+        let bytes: &[u8; PKCS1_DER_LEN] = bytes.as_array().ok_or(graviola::Error::OutOfRange)?;
         Ok(Self::from_graviola(rsa::VerifyingKey::from_pkcs1_der(
             &bytes[..],
         )?))
@@ -54,7 +55,7 @@ impl VerificationKey {
     ///
     /// [Appendix A.1.1 of RFC 8017]: <https://www.rfc-editor.org/info/rfc8017/#appendix-A.1.1>
     #[expect(clippy::missing_panics_doc, reason = "invariant")]
-    fn to_pkcs1_der(&self, buf: &mut [u8; PKCS1_DER_LEN]) {
+    pub(crate) fn to_pkcs1_der(&self, buf: &mut [u8; PKCS1_DER_LEN]) {
         assert_eq!(
             self.0.to_pkcs1_der(buf).map(<[u8]>::len),
             Ok(PKCS1_DER_LEN),
@@ -62,6 +63,12 @@ impl VerificationKey {
         );
     }
 }
+
+/// The size of the modulus in bits.
+const MODULUS_LEN_BITS: usize = 3072;
+
+/// The size of the modulus in bytes.
+pub(crate) const MODULUS_LEN_BYTES: usize = MODULUS_LEN_BITS / 8;
 
 /// The size in bytes of an ASN.1 DER encoding of an
 /// `RSAPublicKey`, as defined in [Appendix A.1.1 of RFC 8017], with a
@@ -114,11 +121,7 @@ impl Serialize for VerificationKey {
         _restorer: &restorer::Client,
         reader: rsa3072_pkcs1_sha256::Reader<'_>,
     ) -> capnp::Result<Self> {
-        reader
-            .get_pkcs1_der()?
-            .as_array()
-            .ok_or(graviola::Error::OutOfRange)
-            .and_then(Self::from_pkcs1_der)
+        Self::from_pkcs1_der(reader.get_pkcs1_der()?)
             .map_err(|err| capnp::Error::failed(err.to_string()))
     }
 

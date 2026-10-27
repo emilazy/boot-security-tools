@@ -3,6 +3,8 @@
   callPackage,
   rustPlatform,
   capnproto,
+  pkg-config,
+  pcsclite,
   autopen,
   testers,
   pkgsLinux,
@@ -21,6 +23,11 @@ rustPlatform.buildRustPackage {
 
   nativeBuildInputs = [
     capnproto
+    pkg-config
+  ];
+
+  buildInputs = [
+    pcsclite
   ];
 
   useNextest = true;
@@ -59,6 +66,10 @@ rustPlatform.buildRustPackage {
       nixosSoftwareKey = testers.runNixOSTest {
         imports = [ ./tests/nixos.nix ];
         tests.autopen.package = pkgsLinux.autopen;
+      };
+
+      nixosCanokey = autopen.tests.nixosSoftwareKey.extend {
+        modules = [ ./tests/nixos-canokey.nix ];
       };
     };
   };

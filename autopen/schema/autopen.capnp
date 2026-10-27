@@ -37,6 +37,7 @@ struct SigningKey {
     union {
         software @0 :Software;
         remote @1 :Remote;
+        yubikey @2 :Yubikey;
     }
 
     struct Software {
@@ -67,6 +68,23 @@ struct SigningKey {
 
         verificationKey @1 :VerificationKey;
         # The verification key corresponding to the remote signing key.
+    }
+
+    struct Yubikey {
+        # A signing key accessed through a YubiKey‐compatible
+        # PIV application.
+
+        serial @0 :UInt32;
+        # The serial number of the YubiKey.
+
+        pin @2 :Data;
+        # The PIN used to authenticate to the PIV application.
+
+        slot @1 :UInt8;
+        # The slot the signing key is stored in.
+
+        verificationKey @3 :VerificationKey;
+        # The verification key corresponding to the slot’s signing key.
     }
 }
 

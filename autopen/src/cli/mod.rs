@@ -88,7 +88,7 @@ struct GlobalOptions {
         long,
         env = "AUTOPEN_LOG",
         value_name = "DIRECTIVES",
-        default_value = "info"
+        default_value = "autopen=info,warn"
     )]
     log: String,
 }
