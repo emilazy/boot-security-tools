@@ -58,9 +58,7 @@ rustPlatform.buildRustPackage {
 
       nixos = testers.runNixOSTest {
         imports = [ ./tests/nixos.nix ];
-        _module.args = {
-          inherit (pkgsLinux) autopen;
-        };
+        tests.autopen.package = pkgsLinux.autopen;
       };
     };
   };

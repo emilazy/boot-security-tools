@@ -1,7 +1,6 @@
 {
   lib,
   config,
-  autopen ? config.node.pkgs.autopen,
   ...
 }:
 
@@ -16,9 +15,12 @@ let
     fakeHash
     head
     match
+    mkPackageOption
     toJSON
     unsafeDiscardOutputDependency
     ;
+
+  autopen = config.tests.autopen.package;
 
   remoteKeyTest = autopen.remoteKeyTest.override {
     socketPath = "/run/autopen/socket";
@@ -79,98 +81,108 @@ let
 in
 
 {
-  name = "autopen";
-
-  # TODO: This should be able to work with containers if they could use
-  # writable stores.
-  nodes = {
-    machine =
-      { pkgs, ... }:
-      {
-        nix = {
-          # TODO: Ask Nix upstream about cgroup attestation patch.
-          package = pkgs.lixPackageSets.latest.lix;
-
-          settings = {
-            substitute = false;
-            extra-sandbox-paths = [ "/run/autopen" ];
-            extra-experimental-features = [ "cgroups" ];
-            use-cgroups = true;
-          };
-        };
-
-        systemd.sockets.autopen = {
-          wantedBy = [ "multi-user.target" ];
-          socketConfig = {
-            ListenStream = "/run/autopen/socket";
-            SocketGroup = "nixbld";
-            SocketMode = "0660";
-          };
-        };
-
-        systemd.services.autopen = {
-          serviceConfig = {
-            Type = "exec";
-            ExecStart = lib.concatStringsSep " " [
-              (lib.getExe autopen)
-              "serve"
-              "--log"
-              "debug"
-              "--signing-key-ref"
-              remoteSigningKey.fileRefPath
-              "\${CREDENTIALS_DIRECTORY}/signing-key"
-            ];
-
-            LoadCredential = "signing-key:${softwareSigningKey}";
-
-            ProcSubset = "pid";
-            DynamicUser = true;
-            CapabilityBoundingSet = [ "" ];
-            UMask = "0077";
-            ProtectHome = true;
-            PrivateDevices = true;
-            PrivateNetwork = true;
-            PrivateIPC = true;
-            PrivateUsers = "self";
-            ProtectHostname = true;
-            # `ProtectClock` is redundant to `PrivateDevices`.
-            ProtectKernelTunables = true;
-            ProtectKernelModules = true;
-            ProtectKernelLogs = true;
-            # autopen needs to read cgroups for peer attestation, so
-            # this can’t be `private` or `strict`.
-            ProtectControlGroups = true;
-            RestrictAddressFamilies = "none";
-            RestrictNamespaces = true;
-            LockPersonality = true;
-            MemoryDenyWriteExecute = true;
-            RestrictRealtime = true;
-            SystemCallFilter = [
-              "@system-service"
-              "~@privileged"
-              "~@resources"
-            ];
-            SystemCallArchitectures = "native";
-            IPAddressDeny = "any";
-          };
-        };
-
-        virtualisation.additionalPaths = [
-          autopen.tests.softwareKey.drvPath
-        ];
+  options = {
+    tests.autopen = {
+      package = mkPackageOption config.node.pkgs "autopen" {
+        pkgsText = "config.node.pkgs";
       };
+    };
   };
 
-  testScript = ''
-    machine.succeed("nix-store --store local --load-db < ${testBuildClosureInfo}/registration")
-    machine.wait_for_unit("autopen.socket")
-    machine.succeed("nix-build --store daemon --verbose ${testDrvPath}")
+  config = {
+    name = "autopen";
 
-    # Check that the server attested the derivation hash of the builds.
-    for hash in ${toJSON testSignatureDrvHashes}:
-        machine.succeed(f"journalctl --unit=autopen.service --grep={hash}")
+    # TODO: This should be able to work with containers if they could use
+    # writable stores.
+    nodes = {
+      machine =
+        { pkgs, ... }:
+        {
+          nix = {
+            # TODO: Ask Nix upstream about cgroup attestation patch.
+            package = pkgs.lixPackageSets.latest.lix;
 
-    machine.succeed("cp -R --dereference result out")
-    machine.copy_from_machine("out", "")
-  '';
+            settings = {
+              substitute = false;
+              extra-sandbox-paths = [ "/run/autopen" ];
+              extra-experimental-features = [ "cgroups" ];
+              use-cgroups = true;
+            };
+          };
+
+          systemd.sockets.autopen = {
+            wantedBy = [ "multi-user.target" ];
+            socketConfig = {
+              ListenStream = "/run/autopen/socket";
+              SocketGroup = "nixbld";
+              SocketMode = "0660";
+            };
+          };
+
+          systemd.services.autopen = {
+            serviceConfig = {
+              Type = "exec";
+              ExecStart = lib.concatStringsSep " " [
+                (lib.getExe autopen)
+                "serve"
+                "--log"
+                "debug"
+                "--signing-key-ref"
+                remoteSigningKey.fileRefPath
+                "\${CREDENTIALS_DIRECTORY}/signing-key"
+              ];
+
+              LoadCredential = "signing-key:${softwareSigningKey}";
+
+              ProcSubset = "pid";
+              DynamicUser = true;
+              CapabilityBoundingSet = [ "" ];
+              UMask = "0077";
+              ProtectHome = true;
+              PrivateDevices = true;
+              PrivateNetwork = true;
+              PrivateIPC = true;
+              PrivateUsers = "self";
+              ProtectHostname = true;
+              # `ProtectClock` is redundant to `PrivateDevices`.
+              ProtectKernelTunables = true;
+              ProtectKernelModules = true;
+              ProtectKernelLogs = true;
+              # autopen needs to read cgroups for peer attestation, so
+              # this can’t be `private` or `strict`.
+              ProtectControlGroups = true;
+              RestrictAddressFamilies = "none";
+              RestrictNamespaces = true;
+              LockPersonality = true;
+              MemoryDenyWriteExecute = true;
+              RestrictRealtime = true;
+              SystemCallFilter = [
+                "@system-service"
+                "~@privileged"
+                "~@resources"
+              ];
+              SystemCallArchitectures = "native";
+              IPAddressDeny = "any";
+            };
+          };
+
+          virtualisation.additionalPaths = [
+            autopen.tests.softwareKey.drvPath
+          ];
+        };
+    };
+
+    testScript = ''
+      machine.succeed("nix-store --store local --load-db < ${testBuildClosureInfo}/registration")
+      machine.wait_for_unit("autopen.socket")
+      machine.succeed("nix-build --store daemon --verbose ${testDrvPath}")
+
+      # Check that the server attested the derivation hash of the builds.
+      for hash in ${toJSON testSignatureDrvHashes}:
+          machine.succeed(f"journalctl --unit=autopen.service --grep={hash}")
+
+      machine.succeed("cp -R --dereference result out")
+      machine.copy_from_machine("out", "")
+    '';
+  };
 }
