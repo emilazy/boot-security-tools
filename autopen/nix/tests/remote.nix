@@ -2,17 +2,16 @@
   lib,
   writeShellApplication,
   autopen,
+  signingKey ? autopen.testSigningKey,
   socketPath ? "/tmp/autopen/socket",
 }:
 
 let
   inherit (lib) escapeShellArg;
 
-  softwareSigningKey = autopen.testSigningKey;
-
   remoteSigningKey = autopen.signingKey.remote {
-    name = "autopen-test-remote-rsa3072-pkcs1-sha256";
-    inherit (softwareSigningKey) verificationKey;
+    name = "${signingKey.name}-remote";
+    inherit (signingKey) verificationKey;
     inherit socketPath;
   };
 
@@ -24,7 +23,7 @@ let
     text = ''
       socket_path=${escapeShellArg socketPath}
       file_ref_path=${escapeShellArg remoteSigningKey.fileRefPath}
-      signing_key=${escapeShellArg softwareSigningKey}
+      signing_key=${escapeShellArg signingKey}
       socket_dir=$(dirname -- "$socket_path")
 
       clean_up() {
@@ -58,7 +57,7 @@ in
 
 {
   inherit
-    softwareSigningKey
+    signingKey
     remoteSigningKey
     server
     test

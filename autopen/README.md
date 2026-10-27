@@ -101,9 +101,9 @@ The following tests may be helpful for understanding the API:
   instantiates `autopen.test` with the corresponding remote signing key. After
   starting the server, you can then build the test with
   `--extra-sandbox-paths /tmp/autopen`.
-* `autopen.tests.nixos` (`nix/tests/nixos.nix`) is an end‐to‐end NixOS VM test
-  that runs autopen as a sandboxed systemd service and automates the remote test
-  build.
+* `autopen.tests.nixosSoftwareKey` (`nix/tests/nixos.nix`) is an end‐to‐end
+  NixOS VM test that runs autopen as a sandboxed systemd service and automates
+  the remote test build.
 
 ## Funding
 

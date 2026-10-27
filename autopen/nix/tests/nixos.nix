@@ -15,19 +15,23 @@ let
     fakeHash
     head
     match
+    mkOption
     mkPackageOption
     toJSON
+    types
     unsafeDiscardOutputDependency
     ;
 
   autopen = config.tests.autopen.package;
 
+  inherit (config.tests.autopen) signingKey;
+
   remoteKeyTest = autopen.remoteKeyTest.override {
+    inherit signingKey;
     socketPath = "/run/autopen/socket";
   };
 
   inherit (remoteKeyTest)
-    softwareSigningKey
     remoteSigningKey
     test
     ;
@@ -83,14 +87,24 @@ in
 {
   options = {
     tests.autopen = {
+      name = mkOption {
+        type = types.str;
+        default = "software-key";
+      };
+
       package = mkPackageOption config.node.pkgs "autopen" {
         pkgsText = "config.node.pkgs";
+      };
+
+      signingKey = mkPackageOption autopen "signing key" {
+        pkgsText = "config.tests.autopen.package";
+        default = "testSigningKey";
       };
     };
   };
 
   config = {
-    name = "autopen";
+    name = "autopen-${config.tests.autopen.name}";
 
     # TODO: This should be able to work with containers if they could use
     # writable stores.
@@ -132,7 +146,7 @@ in
                 "\${CREDENTIALS_DIRECTORY}/signing-key"
               ];
 
-              LoadCredential = "signing-key:${softwareSigningKey}";
+              LoadCredential = "signing-key:${signingKey}";
 
               ProcSubset = "pid";
               DynamicUser = true;

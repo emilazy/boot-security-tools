@@ -56,7 +56,7 @@ rustPlatform.buildRustPackage {
         signingKey = autopen.testSigningKey;
       };
 
-      nixos = testers.runNixOSTest {
+      nixosSoftwareKey = testers.runNixOSTest {
         imports = [ ./tests/nixos.nix ];
         tests.autopen.package = pkgsLinux.autopen;
       };
