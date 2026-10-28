@@ -189,6 +189,11 @@ impl signer::Server for SigningKey {
                 piv::AlgorithmId::Rsa3072,
                 rsa3072_pkcs1_sha256_encode(message),
             ),
+            VerificationKey::Mldsa44(_) => {
+                return Err(capnp::Error::failed(
+                    "No YubiKey support for `mldsa44` keys".to_owned(),
+                ));
+            }
         };
         let signature = Self::with_yubikey(self.serial, move |mut yubikey| {
             yubikey

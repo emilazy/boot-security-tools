@@ -13,8 +13,7 @@ Unix sockets, modelling durable references to signing capabilities using the
 identities of accessible files; it is not yet ready for production and you
 shouldn’t use it for anything.
 
-Forthcoming are support for signing over the network, better signature
-algorithms, and transparency logs.
+Forthcoming are support for signing over the network and transparency logs.
 
 There is a
 [detailed explanation of the design from a Nix perspective](docs/nix-perspective.md),

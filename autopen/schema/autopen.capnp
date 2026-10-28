@@ -16,7 +16,7 @@ struct VerificationKey {
 
     union {
         rsa3072Pkcs1Sha256 @0 :Rsa3072Pkcs1Sha256;
-        reserved @1 :Void;
+        mldsa44 @1 :Mldsa44;
     }
 
     struct Rsa3072Pkcs1Sha256 {
@@ -28,6 +28,16 @@ struct VerificationKey {
         #
         # [Appendix A.1.1 of RFC 8017]:
         # <https://www.rfc-editor.org/info/rfc8017/#appendix-A.1.1>
+    }
+
+    struct Mldsa44 {
+        # An `mldsa44` verification key.
+
+        bytes @0 :Data;
+        # The public key *pk*, as defined in [Section 6.1 of FIPS 204].
+        #
+        # [Section 6.1 of FIPS 204]:
+        # <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=32&nameddest=subsection.6.1&:~:text=6.1,(Internal),-The>
     }
 }
 
@@ -45,7 +55,7 @@ struct SigningKey {
 
         union {
             rsa3072Pkcs1Sha256 @0 :Rsa3072Pkcs1Sha256;
-            reserved @1 :Void;
+            mldsa44 @1 :Mldsa44;
         }
 
         struct Rsa3072Pkcs1Sha256 {
@@ -57,6 +67,16 @@ struct SigningKey {
             #
             # [Appendix A.1.2 of RFC 8017]:
             # <https://www.rfc-editor.org/info/rfc8017/#appendix-A.1.2>
+        }
+
+        struct Mldsa44 {
+            # An `mldsa44` software signing key.
+
+            seed @0 :Data;
+            # The seed *𝜉*, as defined in [Section 6.1 of FIPS 204].
+            #
+            # [Section 6.1 of FIPS 204]:
+            # <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=32&nameddest=subsection.6.1&:~:text=6.1,(Internal),-The>
         }
     }
 

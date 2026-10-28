@@ -3,6 +3,18 @@
 # SPDX-License-Identifier: BlueOak-1.0.0
 
 [advisories]
+ignore = [
+    # Advisory for the unmaintained `proc-macro-error2` pulled in
+    # through the old `core-models` version locked indirectly by
+    # `libcrux-ml-dsa`, which is unused unless the `hax` feature
+    # is enabled.
+    #
+    # See:
+    #
+    # * <https://github.com/celabshq/libcrux/issues/1682>
+    # * <https://github.com/celabshq/libcrux/issues/1683>
+    "RUSTSEC-2026-0173",
+]
 informational_warnings = ["notice", "unmaintained", "unsound"]
 
 [database]

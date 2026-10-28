@@ -8,6 +8,10 @@ all-features = true
 [bans]
 multiple-versions-include-dev = true
 skip = [
+    { crate = "hax-lib-macros-types@0.3.7", reason = "only used indirectly via unused core-models" },
+    { crate = "hax-lib-macros@0.3.7", reason = "only used indirectly via unused core-models" },
+    { crate = "hax-lib@0.3.7", reason = "only used indirectly via unused core-models" },
+    { crate = "nom@7.1.3", reason = "only used indirectly at build time by libcrux-ml-dsa" },
     { crate = "syn@2.0.119", reason = "syn 3.0 is new and hasn’t yet diffused" },
     { crate = "windows-link@0.2.1", reason = "windows-link ≥ 0.100 is new and hasn’t yet diffused" },
     { crate = "windows-sys@0.61.2", reason = "windows-sys 0.101 is new and hasn’t yet diffused" },
@@ -19,6 +23,7 @@ allow = [
     "BSD-2-Clause",
     "BSD-3-Clause",
     "BlueOak-1.0.0",
+    "ISC",
     "MIT",
     "Unicode-3.0",
     "Zlib",
