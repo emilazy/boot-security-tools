@@ -10,15 +10,16 @@ A tool to produce deterministic Linux kernel module signatures and certificates.
 
 ## Background
 
-The Secure Boot shim review board [requires Linux Kernel Lockdown to be
-enforced]. [Kernel Lockdown] aims to protect the kernel image and its execution
-environment, even from the `root` user. As a result, it enforces that loaded
-kernel modules carry valid signatures from a trusted key. This [poses a problem
-for reproducible builds]: by default, the kernel build system will generate an
-ephemeral signing key, enrol its corresponding verification key in the
-compiled‐in trusted keyring, and use it to sign in‐tree modules before
-discarding it. This means that both the module signatures and the kernel image
-itself are different on each build, jeopardizing reproducibility.
+The Secure Boot shim review board
+[requires Linux Kernel Lockdown to be enforced]. [Kernel Lockdown] aims to
+protect the kernel image and its execution environment, even from the `root`
+user. As a result, it enforces that loaded kernel modules carry valid signatures
+from a trusted key. This [poses a problem for reproducible builds]: by default,
+the kernel build system will generate an ephemeral signing key, enrol its
+corresponding verification key in the compiled‐in trusted keyring, and use it to
+sign in‐tree modules before discarding it. This means that both the module
+signatures and the kernel image itself are different on each build, jeopardizing
+reproducibility.
 
 [requires Linux Kernel Lockdown to be enforced]:
 <https://github.com/rhboot/shim-review/blob/c4fead3234ef297e4e7b329c52e52a5348edf57b/README.md#how-does-your-signed-kernel-enforce-lockdown-when-your-system-runs-with-secure-boot-enabled>
@@ -33,10 +34,11 @@ The standard fix is to embed a long‐term module signing key in the kernel imag
 instead. However, this requires signing thousands of modules for each kernel
 build, accepting the reduced security of a long‐term key and its attendant
 ceremony of rotation and oversight, and taking on the obligation to ensure
-through other means that [modules from one kernel build cannot be loaded into
-another]. It also means that kernel images, kernel modules, and everything
-downstream of them like initramfs contents cannot be bit‐for‐bit reproduced
-independently without the corresponding signatures being available.
+through other means that
+[modules from one kernel build cannot be loaded into another]. It also means
+that kernel images, kernel modules, and everything downstream of them like
+initramfs contents cannot be bit‐for‐bit reproduced independently without the
+corresponding signatures being available.
 
 [modules from one kernel build cannot be loaded into another]:
 <https://github.com/rhboot/shim-review/blob/c4fead3234ef297e4e7b329c52e52a5348edf57b/README.md#do-you-use-an-ephemeral-key-for-signing-kernel-modules>
@@ -124,11 +126,11 @@ per module (~0.4× after Zstandard compression). Once the hash‐based module
 integrity checking work lands upstream, those certificates can be replaced by a
 single Merkle tree root hash without changing the fundamental model.
 
-For practical prior art of similar keyless recovery schemes, see [“Secure
-signatures without a private key”] by Paul Meyer and Leonard Cohnen, and the
-Ethereum Improvement Proposal [ERC‐2470]. [Section 3.2.4 of SEC 1, Version 2.0]
-discusses a similar but distinct use of public key recovery on a signature not
-produced by a previous signing operation.
+For practical prior art of similar keyless recovery schemes, see
+[“Secure signatures without a private key”] by Paul Meyer and Leonard Cohnen,
+and the Ethereum Improvement Proposal [ERC‐2470].
+[Section 3.2.4 of SEC 1, Version 2.0] discusses a similar but distinct use of
+public key recovery on a signature not produced by a previous signing operation.
 
 [“Secure signatures without a private key”]:
 <https://katexochen.aro.bz/posts/reproducible-secure-signatures/>
