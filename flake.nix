@@ -101,24 +101,17 @@
     in
     {
       packages = eachSystem (
-        _system: pkgs:
         let
-          scope = makeScope pkgs.newScope (
-            extends self.overlays.default (scopeSelf: {
-              mkSignedPackages = scopeSelf.callPackage ./autopen/nix/signed-packages { };
-
-              testSignedPackages = recurseIntoAttrs (
-                scopeSelf.callPackage ./autopen/nix/signed-packages/test-signed-packages.nix { }
-              );
-
-              pkgsLinux = makeScope pkgs.pkgsLinux.newScope (
-                _scopeSelf: self.packages.${pkgs.pkgsLinux.stdenv.hostPlatform.system}
-              );
-            })
-          );
+          scopeFor =
+            pkgs:
+            makeScope pkgs.newScope (
+              extends self.overlays.default (_scopeSelf: {
+                pkgsLinux = scopeFor pkgs.pkgsLinux;
+              })
+            );
         in
-        {
-          inherit (scope)
+        _system: pkgs: {
+          inherit (scopeFor pkgs)
             autopen
             kmodigest
             ;
@@ -134,6 +127,13 @@
         in
         {
           autopen = scope.callPackage ./autopen/nix/package.nix { };
+
+          mkSignedPackages = final.callPackage ./autopen/nix/signed-packages { };
+
+          testSignedPackages = recurseIntoAttrs (
+            final.callPackage ./autopen/nix/signed-packages/test-signed-packages.nix { }
+          );
+
           kmodigest = scope.callPackage ./kmodigest/nix/package.nix { };
         };
 
