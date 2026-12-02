@@ -116,12 +116,12 @@ computers break ECDSA!)
 [you can’t do public key recovery]:
 <https://keymaterial.net/2024/06/15/reconstructing-public-keys-from-signatures/>
 
-For each module, we deterministically derive the corresponding ECDSA secp256r1
+For each module, we deterministically derive the corresponding ECDSA secp384r1
 verification key and signature, assemble an X.509 certificate containing it to
 include in the kernel’s built‐in system keyring, and attach the signature and
 certificate identifier to the module. This gives us fully deterministic kernel
 images that anyone can reproduce and that can load a predefined set of modules
-when lockdown is enabled, at the cost of 260 uncompressed bytes of certificate
+when lockdown is enabled, at the cost of 290 uncompressed bytes of certificate
 per module (~0.4× after Zstandard compression). Once the hash‐based module
 integrity checking work lands upstream, those certificates can be replaced by a
 single Merkle tree root hash without changing the fundamental model.
@@ -225,8 +225,8 @@ outputs. With ideal hash functions, this results in a distribution of
 verification keys and signatures indistinguishable from standard ECDSA key
 generation and signing, modulo the latter’s astronomically low nonce rejection
 probability of around *n*<sup>−1</sup>. In practice, this holds up to the
-security of the RFC 9380 construction and its 2<sup>−128</sup> upper bound on
-per‐hash bias for 256‐bit curves.
+security of the RFC 9380 construction and its 2<sup>−192</sup> upper bound on
+per‐hash bias for 384‐bit curves.
 
 Disclaimer: I am not a cryptographer. The reduction here is pretty trivial and
 the general keyless recovery trick is well‐established, but I offer no warranty

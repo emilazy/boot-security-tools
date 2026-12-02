@@ -45,7 +45,7 @@ graviola = "0.4.6"
 iddqd = { version = "0.5.4", default-features = false }
 libc = "0.2.191"
 listen-fds = "0.1.0"
-p256 = { version = "0.14.0", features = ["group-digest", "pkcs8"] }
+p384 = { version = "0.14.0", features = ["group-digest", "pkcs8"] }
 pidfd-util = { version = "0.1.0", default-features = false }
 rcgen = { version = "0.14.12", default-features = false }
 rustix = { version = "1.1.6", features = ["fs"] }
