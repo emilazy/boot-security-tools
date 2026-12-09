@@ -22,40 +22,40 @@ rust-version = "1.96"
 edition = "2024"
 
 [workspace.dependencies]
-camino = "1.2.2"
+camino = "1.2.6"
 capnp = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk" }
 capnp-futures = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk", default-features = false, features = [
     "tokio-unix-fd-stream",
 ] }
 capnp-rpc = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk", default-features = false }
 capnpc = { git = "https://github.com/emilazy/capnproto-rust.git", branch = "push-xstmntksusmk" }
-clap = { version = "4.6.1", features = [
+clap = { version = "4.6.10", features = [
     "derive",
     "env",
     "unstable-markdown",
     "unstable-v5",
 ] }
-cms = "0.3.0-pre.2"
+cms = "0.3.0-rc.2"
 color-eyre = { version = "0.6.5", features = ["issue-url"] }
-ecdsa = "0.17.0"
+ecdsa = "0.17.1"
 eyre = { version = "0.6.14", default-features = false, features = [
     "auto-install",
 ] }
-graviola = "0.4.0"
-iddqd = { version = "0.4.5", default-features = false }
-libc = "0.2.186"
+graviola = "0.4.6"
+iddqd = { version = "0.5.4", default-features = false }
+libc = "0.2.191"
 listen-fds = "0.1.0"
 p256 = { version = "0.14.0", features = ["group-digest", "pkcs8"] }
 pidfd-util = { version = "0.1.0", default-features = false }
-rcgen = { version = "0.14.8", default-features = false }
-rustix = { version = "1.1.4", features = ["fs"] }
-sha2 = { version = "0.11.0", features = ["oid"] }
-time = { version = "0.3.49", features = ["parsing"] }
-tokio = { version = "1.52.3", features = ["fs", "macros", "rt", "signal"] }
-tracing = "0.1.44"
+rcgen = { version = "0.14.12", default-features = false }
+rustix = { version = "1.1.6", features = ["fs"] }
+sha2 = { version = "0.11.3", features = ["oid"] }
+time = { version = "0.3.55", features = ["parsing"] }
+tokio = { version = "1.54.2", features = ["fs", "macros", "rt", "signal"] }
+tracing = "0.1.45"
 tracing-error = "0.2.1"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-x509-cert = { version = "0.3.0", features = ["builder", "digest"] }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+x509-cert = { version = "0.3.1", features = ["builder", "digest"] }
 
 [workspace.lints.rust]
 # Lint groups.
