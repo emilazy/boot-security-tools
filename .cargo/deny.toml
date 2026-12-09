@@ -32,4 +32,7 @@ allow-git = [
     # The released version doesn’t have support for 3072‐bit RSA, and
     # the latest release candidate has vulnerable dependencies.
     "https://github.com/iqlusioninc/yubikey.rs.git",
+    # The released version doesn’t have support for ML‐DSA without
+    # using AWS‐LC.
+    "https://github.com/rustls/rcgen.git",
 ]

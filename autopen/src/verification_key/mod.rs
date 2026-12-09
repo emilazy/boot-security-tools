@@ -108,7 +108,7 @@ impl Verifier for VerificationKey {
 }
 
 impl x509::SubjectPublicKey for VerificationKey {
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
+    fn algorithm(&self) -> &'static rcgen::KeyPairAlgorithm {
         match self {
             Self::Rsa3072Pkcs1Sha256(key) => key.algorithm(),
         }

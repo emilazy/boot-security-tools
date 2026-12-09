@@ -116,7 +116,7 @@ impl<K: SubjectPublicKey + Debug> CertificateBuilder<K> {
             serial_number[0] &= 0x7F;
             Some(rcgen::SerialNumber::from_slice(&serial_number))
         };
-        params.is_ca = rcgen::IsCa::ExplicitNoCa;
+        params.basic_constraints = Some(rcgen::BasicConstraints::EndEntity);
         params.key_identifier_method = rcgen::KeyIdMethod::PreSpecified(
             rfc7093_truncated_sha256_key_identifier(&verification_key).to_vec(),
         );

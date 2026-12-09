@@ -93,8 +93,8 @@ impl Verifier for VerificationKey {
 }
 
 impl x509::SubjectPublicKey for VerificationKey {
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
-        &rcgen::PKCS_RSA_SHA256
+    fn algorithm(&self) -> &'static rcgen::KeyPairAlgorithm {
+        &rcgen::RSA_PKCS1_SHA256
     }
 
     fn to_subject_public_key(&self) -> Vec<u8> {

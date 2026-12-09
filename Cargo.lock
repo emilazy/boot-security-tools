@@ -1369,9 +1369,8 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
 name = "rcgen"
-version = "0.14.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"
+version = "0.15.0"
+source = "git+https://github.com/rustls/rcgen.git#710d822629dbb6265664a548bc18b4471b5b7513"
 dependencies = [
  "rustls-pki-types",
  "time",

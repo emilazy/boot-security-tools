@@ -17,7 +17,7 @@ use crate::verification_key::{Verifier, VerifyError};
 pub(crate) trait SubjectPublicKey: Verifier {
     /// Returns the signature algorithm the verification key is
     /// used for.
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm;
+    fn algorithm(&self) -> &'static rcgen::KeyPairAlgorithm;
 
     /// Converts the verification key to the X.509 `subjectPublicKey`
     /// format appropriate for this signature algorithm.
@@ -25,7 +25,7 @@ pub(crate) trait SubjectPublicKey: Verifier {
 }
 
 impl<K: SubjectPublicKey + ?Sized> SubjectPublicKey for &K {
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
+    fn algorithm(&self) -> &'static rcgen::KeyPairAlgorithm {
         (*self).algorithm()
     }
 
@@ -65,13 +65,29 @@ impl<K: SubjectPublicKey> SubjectPublicKeyInfo<K> {
     }
 }
 
+impl<K: Verifier> Verifier for SubjectPublicKeyInfo<K> {
+    fn verify(&self, message: &[u8], signature: &[u8]) -> Result<(), VerifyError> {
+        self.verification_key.verify(message, signature)
+    }
+}
+
+impl<K: SubjectPublicKey> SubjectPublicKey for SubjectPublicKeyInfo<K> {
+    fn algorithm(&self) -> &'static rcgen::KeyPairAlgorithm {
+        self.verification_key.algorithm()
+    }
+
+    fn to_subject_public_key(&self) -> Vec<u8> {
+        self.subject_public_key.clone()
+    }
+}
+
 impl<K: SubjectPublicKey> rcgen::PublicKeyData for SubjectPublicKeyInfo<K> {
     fn der_bytes(&self) -> &[u8] {
         &self.subject_public_key
     }
 
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
-        self.verification_key.algorithm()
+    fn key_algorithm(&self) -> &'static rcgen::PublicKeyAlgorithm {
+        self.algorithm().key_algorithm()
     }
 }
 
@@ -106,8 +122,8 @@ impl<K: SubjectPublicKey> rcgen::PublicKeyData for MessageDetacher<K> {
         self.subject_public_key_info.der_bytes()
     }
 
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
-        self.subject_public_key_info.algorithm()
+    fn key_algorithm(&self) -> &'static rcgen::PublicKeyAlgorithm {
+        self.subject_public_key_info.key_algorithm()
     }
 }
 
@@ -122,6 +138,12 @@ impl<K: SubjectPublicKey + Debug> rcgen::SigningKey for MessageDetacher<K> {
             Ok(()) => Ok(vec![]),
             Err(_) => Err(rcgen::Error::RemoteKeyError),
         }
+    }
+
+    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
+        self.subject_public_key_info
+            .algorithm()
+            .signature_algorithm()
     }
 }
 
@@ -151,8 +173,8 @@ impl<K: SubjectPublicKey> rcgen::PublicKeyData for SignatureAttacher<K> {
         self.subject_public_key_info.der_bytes()
     }
 
-    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
-        self.subject_public_key_info.algorithm()
+    fn key_algorithm(&self) -> &'static rcgen::PublicKeyAlgorithm {
+        self.subject_public_key_info.key_algorithm()
     }
 }
 
@@ -165,14 +187,16 @@ impl<K: SubjectPublicKey + Debug> rcgen::SigningKey for SignatureAttacher<K> {
     fn sign(&self, msg: &[u8]) -> Result<Vec<u8>, rcgen::Error> {
         let signature = self.signature.take().ok_or(rcgen::Error::RemoteKeyError)?;
         debug!(signature = &signature[..]);
-        match self
-            .subject_public_key_info
-            .verification_key
-            .verify(msg, &signature)
-        {
+        match self.subject_public_key_info.verify(msg, &signature) {
             Ok(()) => Ok(signature),
             Err(VerifyError) => Err(rcgen::Error::RemoteKeyError),
         }
+    }
+
+    fn algorithm(&self) -> &'static rcgen::SignatureAlgorithm {
+        self.subject_public_key_info
+            .algorithm()
+            .signature_algorithm()
     }
 }
 
