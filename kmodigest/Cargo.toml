@@ -4,7 +4,7 @@
 
 [package]
 name = "kmodigest"
-version = "0.1.0"
+version = "0.2.0"
 description = "A tool to produce deterministic Linux kernel module signatures and certificates"
 categories = ["command-line-utilities", "cryptography", "security"]
 keywords = ["cli", "cryptography", "linux", "security", "signature", "signing"]
