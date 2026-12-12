@@ -52,6 +52,11 @@ impl SigningKey {
             verification_key,
         })
     }
+
+    /// Returns the corresponding verification key.
+    pub(crate) fn verification_key(&self) -> VerificationKey {
+        self.verification_key.clone()
+    }
 }
 
 impl signer::Server for SigningKey {
@@ -87,19 +92,6 @@ impl signer::Server for SigningKey {
             })?;
         let mut results = results.get();
         results.set_signature(signature);
-        debug!(results = ?results.into_reader());
-        Ok(())
-    }
-
-    #[tracing::instrument(level = tracing::Level::INFO, skip(_params, results), err)]
-    async fn get_verification_key(
-        self: Rc<Self>,
-        _params: signer::GetVerificationKeyParams,
-        mut results: signer::GetVerificationKeyResults,
-    ) -> capnp::Result<()> {
-        let mut results = results.get();
-        self.verification_key
-            .build_capnp(results.reborrow().init_verification_key())?;
         debug!(results = ?results.into_reader());
         Ok(())
     }

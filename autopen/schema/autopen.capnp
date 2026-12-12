@@ -9,9 +9,6 @@ interface Signer {
 
     sign @0 (message :Data) -> (signature :Data);
     # Signs a message and returns a detached signature.
-
-    getVerificationKey @1 () -> (verificationKey :VerificationKey);
-    # Returns the verification key corresponding to the signing key.
 }
 
 struct VerificationKey {

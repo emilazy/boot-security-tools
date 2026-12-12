@@ -18,7 +18,7 @@ use crate::{
 };
 
 /// A verification key.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 #[non_exhaustive]
 pub(crate) enum VerificationKey {
     /// An `rsa3072-pkcs1-sha256` verification key.

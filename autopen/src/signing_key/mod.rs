@@ -10,6 +10,7 @@ pub(crate) mod software;
 use crate::{
     autopen_capnp::{local::file, signer, signing_key},
     local::{Serialize, SerializeFile, restorer},
+    verification_key::VerificationKey,
 };
 
 /// A signing key.
@@ -29,6 +30,14 @@ impl SigningKey {
         match self {
             Self::Software(key) => key.into_signer(),
             Self::Remote(key) => capnp_rpc::new_client(key),
+        }
+    }
+
+    /// Returns the corresponding verification key.
+    pub(crate) fn verification_key(&self) -> VerificationKey {
+        match self {
+            Self::Software(key) => key.verification_key(),
+            Self::Remote(key) => key.verification_key(),
         }
     }
 }

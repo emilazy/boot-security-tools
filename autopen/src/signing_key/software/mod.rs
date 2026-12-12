@@ -9,6 +9,7 @@ pub(crate) mod rsa3072_pkcs1_sha256;
 use crate::{
     autopen_capnp::{signer, signing_key::software},
     local::{Serialize, restorer},
+    verification_key::VerificationKey,
 };
 
 /// A software signing key.
@@ -25,6 +26,13 @@ impl SigningKey {
     pub(crate) fn into_signer(self) -> signer::Client {
         match self {
             Self::Rsa3072Pkcs1Sha256(key) => capnp_rpc::new_client(key),
+        }
+    }
+
+    /// Returns the corresponding verification key.
+    pub(crate) fn verification_key(&self) -> VerificationKey {
+        match self {
+            Self::Rsa3072Pkcs1Sha256(key) => key.verification_key().into(),
         }
     }
 }

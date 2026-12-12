@@ -18,7 +18,7 @@ use tracing::{debug, error, record_all};
 use crate::{
     autopen_capnp::{signer, signing_key::software::rsa3072_pkcs1_sha256},
     local::{Serialize, restorer},
-    verification_key::{self, rsa3072_pkcs1_sha256::VerificationKey},
+    verification_key::rsa3072_pkcs1_sha256::VerificationKey,
 };
 
 /// An RSA signing key with a 3072‐bit modulus.
@@ -65,6 +65,11 @@ impl SigningKey {
             .to_pkcs1_der(buf)
             .expect("encoding should fit into PKCS1_DER_MAX_LEN bytes")
     }
+
+    /// Returns the corresponding verification key.
+    pub(crate) fn verification_key(&self) -> VerificationKey {
+        VerificationKey::from_graviola(self.0.public_key())
+    }
 }
 
 /// The expected size of the modulus in bits.
@@ -104,21 +109,6 @@ impl signer::Server for SigningKey {
             error!(error = %err);
             return Err(capnp::Error::failed("Failed to sign message".to_owned()));
         }
-        debug!(results = ?results.into_reader());
-        Ok(())
-    }
-
-    #[tracing::instrument(level = tracing::Level::INFO, skip(_params, results), err)]
-    async fn get_verification_key(
-        self: Rc<Self>,
-        _params: signer::GetVerificationKeyParams,
-        mut results: signer::GetVerificationKeyResults,
-    ) -> capnp::Result<()> {
-        let mut results = results.get();
-        verification_key::VerificationKey::from(VerificationKey::from_graviola(
-            self.0.public_key(),
-        ))
-        .build_capnp(results.reborrow().init_verification_key())?;
         debug!(results = ?results.into_reader());
         Ok(())
     }

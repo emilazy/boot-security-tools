@@ -10,7 +10,10 @@
 //!
 //! [Section 8.2 of RFC 8017]: <https://www.rfc-editor.org/info/rfc8017/#section-8.2>
 
-use std::fmt::{self, Debug};
+use std::{
+    fmt::{self, Debug},
+    rc::Rc,
+};
 
 use graviola::signing::rsa;
 
@@ -22,13 +25,14 @@ use crate::{
 };
 
 /// An RSA verification key with a 3072‐bit modulus.
-pub(crate) struct VerificationKey(Box<rsa::VerifyingKey>);
+#[derive(Clone)]
+pub(crate) struct VerificationKey(Rc<rsa::VerifyingKey>);
 
 impl VerificationKey {
     /// Creates a verification key from an [`rsa::VerifyingKey`].
     pub(crate) fn from_graviola(inner: rsa::VerifyingKey) -> Self {
         // TODO: Verify key size.
-        Self(Box::new(inner))
+        Self(Rc::new(inner))
     }
 
     /// Decodes a verification key from the ASN.1 DER encoding of an
