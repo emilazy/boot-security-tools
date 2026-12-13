@@ -32,7 +32,7 @@ impl Subcommand for Command {
         let message = fs::read(&self.message)
             .await
             .wrap_err_with(|| format!("Failed to read message file {}", self.message))?;
-        let mut request = signing_key.into_signer().sign_request();
+        let mut request = signing_key.signer().sign_request();
         request.get().set_message(&message);
         let response = request
             .send()

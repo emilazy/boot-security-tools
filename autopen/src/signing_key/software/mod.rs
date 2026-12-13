@@ -6,6 +6,8 @@
 
 pub(crate) mod rsa3072_pkcs1_sha256;
 
+use std::rc::Rc;
+
 use crate::{
     autopen_capnp::{signer, signing_key::software},
     local::{Serialize, restorer},
@@ -17,15 +19,15 @@ use crate::{
 #[non_exhaustive]
 pub(crate) enum SigningKey {
     /// A software `rsa3072-pkcs1-sha256` signing key.
-    Rsa3072Pkcs1Sha256(rsa3072_pkcs1_sha256::SigningKey),
+    Rsa3072Pkcs1Sha256(Rc<rsa3072_pkcs1_sha256::SigningKey>),
 }
 
 impl SigningKey {
-    /// Converts the signing key into a [`signer::Client`] to use the
-    /// Cap’n Proto `Signer` interface with.
-    pub(crate) fn into_signer(self) -> signer::Client {
+    /// Returns a [`signer::Client`] to use the Cap’n Proto `Signer`
+    /// interface with.
+    pub(crate) fn signer(&self) -> signer::Client {
         match self {
-            Self::Rsa3072Pkcs1Sha256(key) => capnp_rpc::new_client(key),
+            Self::Rsa3072Pkcs1Sha256(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
         }
     }
 
@@ -61,6 +63,6 @@ impl Serialize for SigningKey {
 
 impl From<rsa3072_pkcs1_sha256::SigningKey> for SigningKey {
     fn from(key: rsa3072_pkcs1_sha256::SigningKey) -> Self {
-        Self::Rsa3072Pkcs1Sha256(key)
+        Self::Rsa3072Pkcs1Sha256(Rc::new(key))
     }
 }

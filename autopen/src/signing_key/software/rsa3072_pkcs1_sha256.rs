@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// An RSA signing key with a 3072‐bit modulus.
-pub(crate) struct SigningKey(Box<rsa::SigningKey>);
+pub(crate) struct SigningKey(rsa::SigningKey);
 
 impl SigningKey {
     /// Generates a new signing key.
@@ -34,9 +34,7 @@ impl SigningKey {
     ///
     /// Forwards errors on from the underlying key generation method.
     pub(crate) fn generate() -> Result<Self, graviola::Error> {
-        Ok(Self(Box::new(rsa::SigningKey::generate(
-            rsa::KeySize::Rsa3072,
-        )?)))
+        Ok(Self(rsa::SigningKey::generate(rsa::KeySize::Rsa3072)?))
     }
 
     /// Decodes a signing key from the ASN.1 DER encoding of an
@@ -49,7 +47,7 @@ impl SigningKey {
     /// Returns an error if decoding fails or the modulus size is not
     /// 3072 bits.
     fn from_pkcs1_der(bytes: &[u8]) -> Result<Self, graviola::Error> {
-        let signing_key = Box::new(rsa::SigningKey::from_pkcs1_der(bytes)?);
+        let signing_key = rsa::SigningKey::from_pkcs1_der(bytes)?;
         (signing_key.modulus_len_bytes() == MODULUS_LEN_BYTES)
             .then_some(Self(signing_key))
             .ok_or(graviola::Error::OutOfRange)

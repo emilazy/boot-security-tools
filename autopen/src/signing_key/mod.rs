@@ -7,6 +7,8 @@
 pub(crate) mod remote;
 pub(crate) mod software;
 
+use std::rc::Rc;
+
 use crate::{
     autopen_capnp::{local::file, signer, signing_key},
     local::{Serialize, SerializeFile, restorer},
@@ -20,16 +22,16 @@ pub(crate) enum SigningKey {
     /// A software signing key.
     Software(software::SigningKey),
     /// A remote signing key.
-    Remote(remote::SigningKey),
+    Remote(Rc<remote::SigningKey>),
 }
 
 impl SigningKey {
-    /// Converts the signing key into a [`signer::Client`] to use the
-    /// Cap’n Proto `Signer` interface with.
-    pub(crate) fn into_signer(self) -> signer::Client {
+    /// Returns a [`signer::Client`] to use the Cap’n Proto `Signer`
+    /// interface with.
+    pub(crate) fn signer(&self) -> signer::Client {
         match self {
-            Self::Software(key) => key.into_signer(),
-            Self::Remote(key) => capnp_rpc::new_client(key),
+            Self::Software(key) => key.signer(),
+            Self::Remote(key) => capnp_rpc::new_client_from_rc(Rc::clone(key)),
         }
     }
 
@@ -90,6 +92,6 @@ impl From<software::SigningKey> for SigningKey {
 
 impl From<remote::SigningKey> for SigningKey {
     fn from(key: remote::SigningKey) -> Self {
-        Self::Remote(key)
+        Self::Remote(Rc::new(key))
     }
 }

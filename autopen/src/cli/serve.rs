@@ -45,7 +45,7 @@ impl Subcommand for Command {
                 .await
                 .wrap_err_with(|| format!("Failed to open file reference {file_ref_path}"))?;
             let signing_key: SigningKey = local.load(&signing_key_path).await?;
-            let signer = signing_key.into_signer();
+            let signer = signing_key.signer();
             let known_ref = unix_socket_server::KnownRef::new(file, signer)
                 .await
                 .wrap_err_with(|| format!("Failed to identify file reference {file_ref_path}"))?;
