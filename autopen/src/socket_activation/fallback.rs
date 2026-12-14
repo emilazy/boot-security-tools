@@ -10,7 +10,11 @@ use tokio::net::UnixListener;
 /// A fallback socket activation implementation for
 /// unsupported platforms.
 #[derive(Debug, Default)]
-pub(crate) struct ReceivedSockets;
+pub(crate) struct ReceivedSockets {
+    /// A dummy field to prevent non‐portable construction outside of
+    /// this module.
+    _private: (),
+}
 
 impl ReceivedSockets {
     /// Returns a fallback socket activation structure.
@@ -26,10 +30,9 @@ impl ReceivedSockets {
     ///
     /// Never returns an error.
     #[expect(unsafe_code, reason = "interface compatibility")]
-    #[expect(clippy::missing_const_for_fn, reason = "interface compatibility")]
     #[expect(clippy::unnecessary_wraps, reason = "interface compatibility")]
     pub(crate) unsafe fn receive() -> eyre::Result<Self> {
-        Ok(Self)
+        Ok(Self::default())
     }
 
     /// Returns `Ok(None)`.
