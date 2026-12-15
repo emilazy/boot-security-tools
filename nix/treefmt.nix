@@ -19,6 +19,8 @@ let
 in
 
 {
+  projectRootFile = "flake.nix";
+
   settings = {
     on-unmatched = "fatal";
 
